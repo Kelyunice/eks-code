@@ -97,8 +97,8 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -input=false
 
-      - name: Terraform Destroy
+      - name: Terraform apply
         if: github.event_name == 'workflow_dispatch'
-        run: terraform destroy -auto-approve -input=false
+        run: terraform apply -auto-approve -input=false
 
 
