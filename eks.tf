@@ -13,6 +13,9 @@ module "eks" {
   cluster_name    = var.cluster_name
   cluster_version = var.cluster_version
 
+  # Reuse the existing EKS cluster IAM role
+  iam_role_arn    = "arn:aws:iam::390403870515:role/raham-cluster-1-cluster-20261227044146337800000001"
+
   bootstrap_self_managed_addons = false
 
   cluster_endpoint_public_access           = true
