@@ -132,6 +132,14 @@ jobs:
             terraform import 'module.eks.aws_eks_cluster.this[0]' 'raham-cluster-1'
           fi
 
+      - name: Verify EKS Cluster Import
+        run: |
+          echo "=== Current Terraform Workspace ==="
+          terraform workspace show
+
+          echo "=== EKS Cluster in Terraform State ==="
+          terraform state show 'module.eks.aws_eks_cluster.this[0]'
+          
       - name: Check Terraform State
         run: terraform state list
 
