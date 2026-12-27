@@ -1,10 +1,9 @@
-
 name: Terraform Production
 
 on:
   push:
     branches: [master]
-    
+
   pull_request:
     branches: [master]
 
@@ -44,7 +43,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
 
-    
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +52,7 @@ jobs:
           echo "AWS_REGION=$REGION" >> "$GITHUB_ENV"
           echo "AWS_DEFAULT_REGION=$REGION" >> "$GITHUB_ENV"
           echo "TF_VAR_aws_region=$REGION" >> "$GITHUB_ENV"
-          
+
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.10.5
@@ -66,7 +64,7 @@ jobs:
         run: |
           echo "Event: ${{ github.event_name }}"
           echo "AWS_REGION is: '$AWS_REGION'"
-          
+
       - name: Validate AWS Region
         run: |
           if [[ "$AWS_REGION" != "ap-southeast-1" && "$AWS_REGION" != "ap-southeast-2" ]]; then
@@ -79,20 +77,11 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ inputs.aws_region || vars.AWS_REGION }}
+          aws-region: ${{ inputs.aws_region || secrets.AWS_REGION }}
           role-session-name: GitHubTerraform-${{ github.run_id }}
 
       - name: Terraform Init
         run: terraform init -input=false
-
-      - name: Check Terraform State
-        run: terraform state list
-
-      - name: Terraform Validate
-        run: terraform validate
-
-      - name: Verify AWS Identity
-        run: aws sts get-caller-identity
 
       - name: Terraform Force Unlock
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.force_unlock }}
@@ -105,11 +94,35 @@ jobs:
           fi
           echo "yes" | terraform force-unlock "$TF_LOCK_ID"
 
+      - name: Import Existing AWS Resources
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if terraform state show 'aws_iam_role.bastion' >/dev/null 2>&1; then
+            echo "Bastion IAM role already tracked. Skipping import."
+          else
+            terraform import 'aws_iam_role.bastion' 'raham-cluster-1-bastion-server-role-eks'
+          fi
+
+          if terraform state show 'module.eks.module.kms.aws_kms_alias.this["cluster"]' >/dev/null 2>&1; then
+            echo "EKS KMS alias already tracked. Skipping import."
+          else
+            terraform import 'module.eks.module.kms.aws_kms_alias.this["cluster"]' 'alias/eks/raham-cluster-1'
+          fi
+
+          if terraform state show 'module.eks.aws_cloudwatch_log_group.this[0]' >/dev/null 2>&1; then
+            echo "EKS CloudWatch log group already tracked. Skipping import."
+          else
+            terraform import 'module.eks.aws_cloudwatch_log_group.this[0]' '/aws/eks/raham-cluster-1/cluster'
+          fi
+
+      - name: Check Terraform State
+        run: terraform state list
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
+
       - name: Terraform Plan
         run: terraform plan -input=false
-
-      - name: Terraform apply
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        run: terraform apply -auto-approve -input=false
-
-
