@@ -17,7 +17,7 @@ module "eks" {
   iam_role_arn    = "arn:aws:iam::390403870515:role/raham-cluster-1-cluster-20261227044146337800000001"
   create_iam_role = false
 
-  bootstrap_self_managed_addons = false
+  bootstrap_self_managed_addons = true
 
   cluster_endpoint_public_access           = true
   enable_cluster_creator_admin_permissions = true
