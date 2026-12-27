@@ -1,7 +1,8 @@
+
 name: Terraform Production
 
 on:
-  pull_request: 
+  pull_request:
     branches: [master]
 
   workflow_dispatch:
@@ -45,7 +46,7 @@ jobs:
       AWS_DEFAULT_REGION: "${{ inputs.aws_region || vars.AWS_REGION }}"
       TF_VAR_aws_region: "${{ inputs.aws_region || vars.AWS_REGION }}"
 
-      steps:
+    steps:
       - uses: actions/checkout@v4
 
       - uses: hashicorp/setup-terraform@v3
@@ -53,7 +54,7 @@ jobs:
           terraform_version: 1.10.5
 
       - name: Terraform Format
-        run: terraform fmt 
+        run: terraform fmt -check
 
       - name: Validate AWS Region
         run: |
@@ -61,7 +62,6 @@ jobs:
             echo "::error::Invalid AWS region: $AWS_REGION"
             exit 1
           fi
-
           echo "Deploying infrastructure to: $AWS_REGION"
 
       - name: Configure AWS Credentials with OIDC
@@ -89,17 +89,13 @@ jobs:
             echo "::error::lock_id is required when force_unlock is enabled"
             exit 1
           fi
-
           echo "yes" | terraform force-unlock "$TF_LOCK_ID"
 
       - name: Terraform Plan
         run: terraform plan -input=false
 
-      -  name: Terraform Destroy
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      - name: Terraform Destroy
+        if: github.event_name == 'workflow_dispatch'
         run: terraform destroy -auto-approve -input=false
-
-
-
 
 
