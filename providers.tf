@@ -27,3 +27,16 @@ provider "aws" {
     }
   }
 }
+terraform {
+  required_version = ">= 1.7.0"
+
+  backend "s3" {
+    bucket       = "kelynice-terraform-state-390403870515"
+    key          = "eks/terraform.tfstate"
+    region       = "ap-southeast-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+
+  # Keep your existing required_providers block here.
+}
