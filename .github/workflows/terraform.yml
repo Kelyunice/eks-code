@@ -59,6 +59,11 @@ jobs:
       - name: Terraform Format
         run: terraform fmt -check -diff -recursive
 
+      - name: Check AWS Region
+        run: |
+          echo "Event: ${{ github.event_name }}"
+          echo "AWS_REGION is: '$AWS_REGION'"
+          
       - name: Validate AWS Region
         run: |
           if [[ "$AWS_REGION" != "ap-southeast-1" && "$AWS_REGION" != "ap-southeast-2" ]]; then
