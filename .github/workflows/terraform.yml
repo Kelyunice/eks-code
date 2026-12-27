@@ -143,6 +143,10 @@ jobs:
       - name: Check Terraform State
         run: terraform state list
 
+      - name: Inspect Existing EKS Cluster State
+        run: |
+          terraform state show 'module.eks.aws_eks_cluster.this[0]'
+          
       - name: Terraform Validate
         run: terraform validate
 
