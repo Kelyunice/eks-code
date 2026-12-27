@@ -11,7 +11,7 @@ project_name = "raham"
 bastion_ami_id           = "ami-095f155a67469a548" # Ubuntu 22.04 LTS - ap-southeast-1
 bastion_instance_type    = "m7i-flex.large"
 bastion_root_volume_size = 30
-key_pair_name            = "myekskp"   # must already exist in your AWS account
+key_pair_name            = "dev-new-key"   # must already exist in your AWS account
 ssh_allowed_cidr         = "0.0.0.0/0" # restrict to your IP in production, e.g. "203.0.113.10/32"
 
 # Networking
