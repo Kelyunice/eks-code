@@ -7,7 +7,7 @@
 # ───────────────────────────────────────────────
 
 module "eks" {
-  source  = "terraform-aws-modules/eks/aws"
+  source  = "git::https://github.com/Kelyunice/eks-code.git"
   version = "~> 20.31"
 
   cluster_name    = var.cluster_name
