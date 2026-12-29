@@ -90,59 +90,7 @@ jobs:
             exit 1
           fi
           echo "yes" | terraform force-unlock "$TF_LOCK_ID"
-
-      - name: Import Existing AWS Resources
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        run: |
-          # 1. Bastion IAM Role
-          if terraform state show 'aws_iam_role.bastion' >/dev/null 2>&1; then
-            echo "Bastion IAM role already tracked. Skipping import."
-          else
-            terraform import 'aws_iam_role.bastion' 'raham-cluster-1-bastion-server-role-eks'
-          fi
-
-          # 2. EKS KMS Alias
-          if terraform state show 'module.eks.module.kms.aws_kms_alias.this["cluster"]' >/dev/null 2>&1; then
-            echo "EKS KMS alias already tracked. Skipping import."
-          else
-            terraform import 'module.eks.module.kms.aws_kms_alias.this["cluster"]' 'alias/eks/raham-cluster-1'
-          fi
-
-          # 3. CloudWatch Log Group
-          if terraform state show 'module.eks.aws_cloudwatch_log_group.this[0]' >/dev/null 2>&1; then
-            echo "CloudWatch log group already tracked. Skipping import."
-          else
-            terraform import 'module.eks.aws_cloudwatch_log_group.this[0]' '/aws/eks/raham-cluster-1/cluster'
-          fi
-
-          # 4. Bastion IAM Instance Profile
-          if terraform state show 'aws_iam_instance_profile.bastion' >/dev/null 2>&1; then
-            echo "Bastion instance profile already tracked. Skipping import."
-          else
-            terraform import 'aws_iam_instance_profile.bastion' 'raham-cluster-1-bastion-profile-eks'
-          fi
-
-          # 5. EKS Cluster
-          if terraform state show 'module.eks.aws_eks_cluster.this[0]' >/dev/null 2>&1; then
-            echo "EKS cluster already tracked. Skipping import."
-          else
-            terraform import 'module.eks.aws_eks_cluster.this[0]' 'raham-cluster-1'
-          fi
-
-      - name: Verify EKS Cluster Import
-        run: |
-          echo "=== Current Terraform Workspace ==="
-          terraform workspace show
-
-          echo "=== EKS Cluster in Terraform State ==="
-          terraform state show 'module.eks.aws_eks_cluster.this[0]'
-          
-      - name: Check Terraform State
-        run: terraform state list
-
-      - name: Inspect Existing EKS Cluster State
-        run: |
-          terraform state show 'module.eks.aws_eks_cluster.this[0]'
+  
           
       - name: Terraform Validate
         run: terraform validate
